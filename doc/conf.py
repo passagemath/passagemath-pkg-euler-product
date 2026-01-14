@@ -1,4 +1,7 @@
 import sage_docbuild.conf
+from sphinx.transforms import SphinxTransform
+from docutils import nodes
+from pathlib import Path
 
 # -- Project information -----------------------------------------------------
 
@@ -7,7 +10,10 @@ copyright = '2023-2024, the sage-euler-product authors'
 author = 'the sage-euler-product authors'
 
 # The full version, including alpha/beta/rc tags
-release = '0.0.1'
+# release = '0.0.3'
+version_file = Path(__file__).resolve().parent.parent / "VERSION"
+release = version_file.read_text().strip()
+version = release
 
 # -- General configuration ---------------------------------------------------
 
@@ -69,7 +75,9 @@ html_css_files = ["https://doc.sagemath.org/html/en/reference/_static/custom-fur
 
 # There is no surface-dynamics logo yet.
 html_theme_options["light_logo"] = html_theme_options["dark_logo"] = "nntdm-small.jpg"
-
+html_favicon = 'static/sagemath.png'
+html_show_sphinx = False
+html_show_copyright = False
 # Output file base name for HTML help builder.
 htmlhelp_basename = "sage-euler-productdoc"
 
@@ -98,3 +106,22 @@ nitpick_ignore = [
         # WARNING: py:class reference target not found: surface_dynamics.misc.sql_db.SQLDatabase
         ('py:class', 'surface_dynamics.misc.sql_db.SQLDatabase'),
 ]
+
+latex_elements = {
+    "preamble": r"\usepackage{mathrsfs}",
+}
+exclude_patterns = []
+
+class RemoveSVGImagesForLatex(SphinxTransform):
+    default_priority = 200
+    def apply(self):
+        if self.app.builder.name != "latex":
+            return
+        for node in self.document.traverse(nodes.image):
+            uri = node.get("uri", "")
+            if uri.lower().endswith(".svg"):
+                replacement = nodes.inline(text="")
+                node.replace_self(replacement)
+
+def setup(app):
+    app.add_transform(RemoveSVGImagesForLatex)

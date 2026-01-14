@@ -14,6 +14,7 @@ Here are two examples  :math:`E_1=\prod_{p\equiv 3,5[7]}(1-1/p^2)`, where the pr
 During the computations, Euler products over rational functions such as :math:`E_2` are inferred from simpler Euler products of the shape 
 
 .. math::
+
    \prod_{p\in\mathcal{A}\mod q}(1-1/p^s),
 
 by following the 2021 paper of Ettahri, Surel and Ramaré,  where
@@ -35,9 +36,9 @@ Euler Product over every primes
 .. code-block:: default
      
      from euler_product.lattice_invariant_euler_products import get_euler_products
-     get_euler_products(1, 21/10 , 1-x^2, 1+x^3, 103, 20, verbose = 0, with_Latex = 0, digits_offset = 10)
+     get_euler_products(1, 21/10 , 1-x^2, 1+x^3, 103, 20, verbose = 0, with_laTeX = 0, digits_offset = 10)
 
-This computes the Euler product :math:`\prod_{p\ge2}\frac{1-1/p^{2s}}{1+1/p^{3s}}` where :math:`s = 2.1` with potentially 103 correct digits and by computing directly the Euler product for all the primes less than :math:`P=20`. This value of :math:`P` is 300 by default. The level of comments :code:`verbose` can be set to 0, 1 or 2. The additional parameter :code:`with_Latex` is either equal to 1 or not equal to 1, with an obvious meaning. If the output does not have enough correct digits, the user is asked to increase the value 103 to 110 for instance. We decided not to automate this behaviour.
+This computes the Euler product :math:`\prod_{p\ge2}\frac{1-1/p^{2s}}{1+1/p^{3s}}` where :math:`s = 2.1` with potentially 103 correct digits and by computing directly the Euler product for all the primes less than :math:`P=20`. This value of :math:`P` is 300 by default. The level of comments :code:`verbose` can be set to 0, 1 or 2. The additional parameter :code:`with_laTeX` is either equal to 1 or not equal to 1, with an obvious meaning. If the output does not have enough correct digits, the user is asked to increase the value 103 to 110 for instance. We decided not to automate this behaviour.
 
 On the effect of the choice of :math:`s`, notice that the two calls
 
@@ -107,6 +108,7 @@ We start with the three data:
 We have access to the lattice invariant classes, as per the preceding paragraph. For each of these classes :math:`(\mathcal{A})`, we compute 
 
 .. math::
+
    \prod_{p\in\mathcal{A}}\frac{F(1/p^s)}{H(1/p^s)}.
 
 There is a condition for this product to converge absolutely: on writing :math:`F(x)-H(x)=x^\Delta T(x)` for a :math:`\Delta\ge1` and a polynomial :math:`T(x)`, we need that :math:`\Delta s >1`. We assume this condition to hold.
@@ -114,7 +116,7 @@ There is a condition for this product to converge absolutely: on writing :math:`
 .. code-block:: default
      
      from euler_product.lattice_invariant_euler_products import get_euler_products
-     get_euler_products(q, s, F(x) , H(x), nb_decimals, big_p = 300, verbose = 0, with_Latex = 0, digits_offset = 10)
+     get_euler_products(q, s, F(x) , H(x), nb_decimals, big_p = 300, verbose = 0, with_laTeX = 0, digits_offset = 10)
 
 answers a couple whose first component is the tuple of the lattice invariant classes :math:`(\mathcal{A})`, and second component is the tuple of the values :math:`\prod_{p\in\mathcal{A}}\frac{F(1/p^s)}{H(1/p^s)}`, for example
 
@@ -125,17 +127,17 @@ answers a couple whose first component is the tuple of the lattice invariant cla
      
      result[0][0]
      frozenset({1})
-     result[1][0]
-     (0.9884028950453419692925625250954713121182210521345380891771586345550561301333511982564965807673436742857698303688419181730105231677449, 0.9884028950453419692925625250954713121182210521345380891771586345550561301333511982564965807673437490090286957966947966907374203853849),
+     result[1][0](0.9884028950453419692925625250954713121182210521345380891771586345550561301333511982564965807673436742857698303688419181730105231677449, 0.9884028950453419692925625250954713121182210521345380891771586345550561301333511982564965807673437490090286957966947966907374203853849),
 
 which means that
 
 .. math::
-   0.&9884028950453419692925625250954713121182210521345380891771586345550561301333511982564965807673436742857698303688419181730105231677449 
-   
-   &\le \prod_{p\equiv 1[5]} \frac{1-1/p^2}{1+1/p^3}
-   
+
+   \begin{aligned}
+   0.&9884028950453419692925625250954713121182210521345380891771586345550561301333511982564965807673436742857698303688419181730105231677449  \\
+   &\le \prod_{p\equiv 1[5]} \frac{1-1/p^2}{1+1/p^3} \\
    &\le 0.9884028950453419692925625250954713121182210521345380891771586345550561301333511982564965807673437490090286957966947966907374203853849
+   \end{aligned}
 
 With :code:`verbose = 1` or :code:`verbose = 2`, the results are more explicitly written.
 

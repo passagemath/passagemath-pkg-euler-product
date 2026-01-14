@@ -8,8 +8,8 @@ the user to use them through the class ``ComponentStructure``.
 
 AUTHORS:
 
-- Olivier Ramaré (2023-01-008) : initial version
-- Dominique Benielli (2023-02_15)
+- Olivier Ramaré: initial version
+- Dominique Benielli
   Aix Marseille Université ,
   Integration as SageMath package.
   Cellule de developpement Institut Archimède
@@ -291,7 +291,7 @@ def get_vs(q, s, nb_decimals=100, big_p=100, verbose=2, with_laTeX=0, digits_off
 
     if verbose >= 2:
         for i in range(0, structure.nb_class):
-            nb_digits = nb_common_digits(eulerProds[i][1], eulerProds[i][0])  # type: ignore
+            nb_digits = nb_common_digits(eulerProds[i][1], eulerProds[i][0], 2*nb_decimals)  # type: ignore
             print("-------------------")
             print("For p + " + str(q) + "ZZ in", structure.the_Class_tuple[i])
             print("the product of 1 / (1 - p^{-" + str(s) + "}) is between")
@@ -316,7 +316,7 @@ def get_vs(q, s, nb_decimals=100, big_p=100, verbose=2, with_laTeX=0, digits_off
         return structure.the_Class_tuple, eulerProds
 
 
-def get_euler_products(q, s, f_init, h_init, nb_decimals=100, big_p=300, verbose=2, with_laTeX=0, digital_offset=10):
+def get_euler_products(q, s, f_init, h_init, nb_decimals=100, big_p=300, verbose=2, with_laTeX=0, digits_offset=10):
     r"""
     Returns the pair ((A), (approx_prod_(p in A mod q) f_init(1/p^s) / h_init(1/p^s) ) )
     where (A) is the tuple of the lattice-invariant classes modulo ``q``
@@ -325,7 +325,7 @@ def get_euler_products(q, s, f_init, h_init, nb_decimals=100, big_p=300, verbose
     f_init(1/p^s) / h_init(1/p^s) given in the form of a pair (lower_bound, upper_bound).
     We expect the difference upper_bound -  lower bound to be < 10^(-nb_decimals)
     but this is not guaranteed. In case it does not happen, increase ``nb_decimals`` slightly.
-    We ask at the beginning for `digital_offset` more (binary) digits.
+    We ask at the beginning for `digits_offset` more (binary) digits.
     We compute directly what happens for primes < ``big_p``.
     We assume that f_init(0) = h_init(0) = 1, that s is a positive real number
     and that :math:`\Delta s > 1` where :math:`\Delta` is the order of the zero of f_init-h_init at 0.
@@ -454,14 +454,15 @@ def get_euler_products(q, s, f_init, h_init, nb_decimals=100, big_p=300, verbose
 
     #  The coefficients CA(K,m,F/H) may increase like beta^m,
     #  This spoils the accuracy and has to be recovered:
-    prec = ceil(nb_decimals * log(10) / log(2) + digital_offset) + ceil(float(big_m * log(my_beta) / log(2)))
+    prec = ceil(nb_decimals * log(10) / log(2) + digits_offset) + ceil(float(big_m * log(my_beta) / log(2)))
 
     if verbose >= 2:
         print("We use big_m =", big_m, ", big_p =", big_p, "and working prec =", prec)
     #  The precision has changed! Change the ring:
     R = RealIntervalField(prec)
     RF = RealField(prec + 1)
-    log_err = R(cte * (my_beta / (R(big_p)**s))**(big_m + 1))
+    log_err = R(RF(cte) * (my_beta / RF(big_p**s))**(big_m + 1))
+    # log_err = R(cte * (my_beta / (RF(big_p)**s))**(big_m + 1))
     RX = R['x']
     (x,) = RX._first_ngens(1)
     F, H = RX(f_init / Integer(F0[0])), RX(h_init / Integer(H0[0]))
@@ -515,7 +516,7 @@ def get_euler_products(q, s, f_init, h_init, nb_decimals=100, big_p=300, verbose
 
     if verbose >= 2:
         for i in range(0, structure.nb_class):
-            nb_digits = nb_common_digits(eulerProds[i][1], eulerProds[i][0])
+            nb_digits = nb_common_digits(eulerProds[i][1], eulerProds[i][0],  2*nb_decimals)
             print("-------------------")
             print("For p + " + str(q) + " ZZ in ", structure.the_Class_tuple[i])
             print("For F(x) =", f_init)
